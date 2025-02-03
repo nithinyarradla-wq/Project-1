@@ -1,0 +1,67 @@
+# Data files
+data/raw/*.json
+data/raw/*.tar
+data/processed/
+*.parquet
+
+# Iceberg warehouse
+warehouse/iceberg/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
+.venv/
+ENV/
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# Scala / sbt
+spark-transform/target/
+spark-transform/project/target/
+spark-transform/project/project/
+*.class
+*.log
+.bsp/
+.metals/
+.bloop/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Environment
+.env
+.env.local
+*.env
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
