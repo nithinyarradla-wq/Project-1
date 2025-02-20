@@ -1,0 +1,90 @@
+# Apache Iceberg Catalog Configuration
+# This file defines the catalog structure and table metadata
+
+catalog:
+  name: yelp_catalog
+  type: hadoop
+  warehouse_path: warehouse/iceberg
+
+databases:
+  # Raw layer - direct load from source
+  - name: raw
+    description: Raw data from Yelp dataset ingestion
+    tables:
+      - name: businesses
+        description: Raw business data
+        source: data/processed/raw_businesses
+        format: parquet
+      - name: reviews
+        description: Raw review data
+        source: data/processed/raw_reviews
+        format: parquet
+      - name: users
+        description: Raw user data
+        source: data/processed/raw_users
+        format: parquet
+      - name: checkins
+        description: Raw check-in data
+        source: data/processed/raw_checkins
+        format: parquet
+      - name: tips
+        description: Raw tip data
+        source: data/processed/raw_tips
+        format: parquet
+
+  # Staging layer - cleaned and standardized
+  - name: staging
+    description: Cleaned and standardized data
+    tables:
+      - name: businesses
+        description: Standardized business data
+        partition_by: [state]
+        properties:
+          write.format.default: parquet
+          write.parquet.compression-codec: snappy
+      - name: reviews
+        description: Standardized review data with parsed dates
+        partition_by: [review_year]
+        properties:
+          write.format.default: parquet
+          write.parquet.compression-codec: snappy
+      - name: users
+        description: Standardized user data with computed fields
+        properties:
+          write.format.default: parquet
+          write.parquet.compression-codec: snappy
+
+  # Intermediate layer - joins and enrichments
+  - name: intermediate
+    description: Joined and enriched data
+    tables:
+      - name: business_reviews
+        description: Businesses joined with review aggregations
+        partition_by: [state]
+      - name: user_activity
+        description: Users with review activity details
+
+  # Marts layer - analytics-ready
+  - name: marts
+    description: Analytics-ready tables optimized for dashboards
+    tables:
+      - name: business_metrics
+        description: Business KPIs and rankings
+        partition_by: [state]
+      - name: user_metrics
+        description: User engagement and influence metrics
+      - name: time_series_daily
+        description: Daily aggregated metrics
+        partition_by: [review_year, review_month]
+      - name: category_metrics
+        description: Category-level performance metrics
+
+# Table maintenance settings
+maintenance:
+  # Expire old snapshots
+  snapshot_retention_days: 7
+  # Compact small files
+  min_files_to_compact: 10
+  target_file_size_mb: 256
+  # Rewrite manifests when beneficial
+  rewrite_manifests: true
